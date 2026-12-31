@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../themes/app_decorations.dart';
 
 /// A consistent, accessible empty-state used by feature screens that are
 /// scaffolded but not fully built yet.
@@ -32,10 +33,7 @@ class FeaturePlaceholder extends StatelessWidget {
             Container(
               width: 104,
               height: 104,
-              decoration: BoxDecoration(
-                color: colors.primaryContainer,
-                shape: BoxShape.circle,
-              ),
+              decoration: AppDecorations.iconTile(context, circular: true),
               child: Icon(icon, size: 48, color: colors.onPrimaryContainer),
             ),
             const SizedBox(height: AppConstants.spacingLg),

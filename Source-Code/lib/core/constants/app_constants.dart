@@ -8,14 +8,17 @@ abstract final class AppConstants {
   static const double spacingMd = 16;
   static const double spacingLg = 24;
   static const double spacingXl = 32;
+  static const double spacing2Xl = 40;
 
   // Corner radii.
   static const double radiusSmall = 10;
   static const double radiusMedium = 14;
   static const double radiusLarge = 20;
   static const double radiusXLarge = 28;
+  static const double radiusPill = 999;
 
   // Components.
   static const double buttonHeight = 52;
   static const double navBarHeight = 72;
+  static const double borderWidth = 1;
 }

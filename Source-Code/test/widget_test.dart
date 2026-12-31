@@ -1,12 +1,33 @@
 import 'package:coovika/app.dart';
+import 'package:coovika/core/constants/app_constants.dart';
 import 'package:coovika/core/constants/app_strings.dart';
 import 'package:coovika/shared/widgets/coovika_components.dart';
+import 'package:coovika/themes/app_colors.dart';
+import 'package:coovika/themes/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('Coovika shell renders brand, navigation and starts on Home',
-      (WidgetTester tester) async {
+  test('light and dark themes expose the shared heritage design system', () {
+    final ThemeData light = AppTheme.light;
+    final ThemeData dark = AppTheme.dark;
+
+    expect(light.useMaterial3, isTrue);
+    expect(dark.useMaterial3, isTrue);
+    expect(light.brightness, Brightness.light);
+    expect(dark.brightness, Brightness.dark);
+    expect(light.colorScheme.primary, AppColors.terracotta);
+    expect(dark.colorScheme.primary, AppColors.terracottaDark);
+    expect(light.colorScheme.secondary, AppColors.leaf);
+    expect(light.colorScheme.tertiary, AppColors.turmeric);
+    expect(light.textTheme.titleLarge?.fontWeight, FontWeight.w700);
+    expect(light.cardTheme.margin?.vertical, AppConstants.spacingXs * 2);
+    expect(light.inputDecorationTheme.filled, isTrue);
+  });
+
+  testWidgets('Coovika shell renders brand, navigation and starts on Home', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(const CoovikaApp());
     await tester.pumpAndSettle();
 
@@ -14,8 +35,9 @@ void main() {
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.text(AppStrings.appName), findsOneWidget);
 
-    final NavigationBar nav =
-        tester.widget<NavigationBar>(find.byType(NavigationBar));
+    final NavigationBar nav = tester.widget<NavigationBar>(
+      find.byType(NavigationBar),
+    );
     expect(nav.selectedIndex, 0);
 
     for (final String label in <String>[
@@ -34,8 +56,9 @@ void main() {
     }
   });
 
-  testWidgets('Bottom navigation switches to the Cart tab',
-      (WidgetTester tester) async {
+  testWidgets('Bottom navigation switches to the Cart tab', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(const CoovikaApp());
     await tester.pumpAndSettle();
 
@@ -47,28 +70,30 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final NavigationBar nav =
-        tester.widget<NavigationBar>(find.byType(NavigationBar));
+    final NavigationBar nav = tester.widget<NavigationBar>(
+      find.byType(NavigationBar),
+    );
     expect(nav.selectedIndex, 2);
     expect(find.text(AppStrings.cartEmptyTitle), findsOneWidget);
   });
 
-  testWidgets('Home CTA switches to the Menu tab',
-      (WidgetTester tester) async {
+  testWidgets('Home CTA switches to the Menu tab', (WidgetTester tester) async {
     await tester.pumpWidget(const CoovikaApp());
     await tester.pumpAndSettle();
 
     await tester.tap(find.text(AppStrings.homeBrowseCta));
     await tester.pumpAndSettle();
 
-    final NavigationBar nav =
-        tester.widget<NavigationBar>(find.byType(NavigationBar));
+    final NavigationBar nav = tester.widget<NavigationBar>(
+      find.byType(NavigationBar),
+    );
     expect(nav.selectedIndex, 1);
     expect(find.text(AppStrings.menuPlaceholderTitle), findsOneWidget);
   });
 
-  testWidgets('Reusable components render their core content',
-      (WidgetTester tester) async {
+  testWidgets('Reusable components render their core content', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(

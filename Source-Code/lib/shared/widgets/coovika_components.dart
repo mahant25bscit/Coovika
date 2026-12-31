@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../themes/app_decorations.dart';
 
 class CoovikaButton extends StatelessWidget {
   const CoovikaButton({
@@ -68,11 +69,7 @@ class CoovikaRecipeCard extends StatelessWidget {
           padding: const EdgeInsets.all(AppConstants.spacingSm),
           child: Row(
             children: <Widget>[
-              CoovikaImageContainer(
-                width: 92,
-                height: 92,
-                icon: icon,
-              ),
+              CoovikaImageContainer(width: 92, height: 92, icon: icon),
               const SizedBox(width: AppConstants.spacingMd),
               Expanded(
                 child: Column(
@@ -224,17 +221,7 @@ class CoovikaImageContainer extends StatelessWidget {
     return Container(
       width: width,
       height: height,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: <Color>[
-            colors.primaryContainer,
-            colors.secondaryContainer,
-          ],
-        ),
-        borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
-      ),
+      decoration: AppDecorations.imagePlaceholder(context),
       child: Icon(icon, size: 38, color: colors.onPrimaryContainer),
     );
   }
@@ -315,10 +302,7 @@ class CoovikaEmptyState extends StatelessWidget {
             ),
             if (actionLabel != null) ...<Widget>[
               const SizedBox(height: AppConstants.spacingLg),
-              CoovikaButton(
-                label: actionLabel!,
-                onPressed: onAction,
-              ),
+              CoovikaButton(label: actionLabel!, onPressed: onAction),
             ],
           ],
         ),
@@ -328,11 +312,7 @@ class CoovikaEmptyState extends StatelessWidget {
 }
 
 class CoovikaErrorState extends StatelessWidget {
-  const CoovikaErrorState({
-    super.key,
-    required this.message,
-    this.onRetry,
-  });
+  const CoovikaErrorState({super.key, required this.message, this.onRetry});
 
   final String message;
   final VoidCallback? onRetry;

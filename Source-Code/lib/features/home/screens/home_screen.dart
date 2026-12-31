@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../themes/app_decorations.dart';
 
 /// The landing tab: brand header, a primary call-to-action into the menu,
 /// and a short set of value highlights.
@@ -36,7 +37,10 @@ class HomeScreen extends StatelessWidget {
                       AppConstants.radiusMedium,
                     ),
                   ),
-                  child: Icon(Icons.restaurant, color: colors.onPrimaryContainer),
+                  child: Icon(
+                    Icons.restaurant,
+                    color: colors.onPrimaryContainer,
+                  ),
                 ),
                 const SizedBox(width: AppConstants.spacingSm),
                 Expanded(
@@ -109,14 +113,7 @@ class _HeroCard extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(AppConstants.spacingLg),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: <Color>[colors.primary, colors.tertiary],
-        ),
-        borderRadius: BorderRadius.circular(AppConstants.radiusXLarge),
-      ),
+      decoration: AppDecorations.hero(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -130,7 +127,10 @@ class _HeroCard extends StatelessWidget {
           const SizedBox(height: AppConstants.spacingSm),
           Text(
             AppStrings.homeHeroSubtitle,
-            style: text.bodyMedium?.copyWith(color: Colors.white70, height: 1.4),
+            style: text.bodyMedium?.copyWith(
+              color: Colors.white70,
+              height: 1.4,
+            ),
           ),
           const SizedBox(height: AppConstants.spacingLg),
           FilledButton.icon(
