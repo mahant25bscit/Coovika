@@ -68,7 +68,7 @@ void main() {
 
     expect(find.byType(MaterialApp), findsOneWidget);
     expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.text(AppStrings.appName), findsOneWidget);
+    expect(find.text(AppStrings.homeWelcomeTitle), findsOneWidget);
 
     final NavigationBar nav = tester.widget<NavigationBar>(
       find.byType(NavigationBar),
@@ -118,7 +118,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: AppShell()));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(AppStrings.homeExploreCta));
+    await tester.tap(find.byTooltip(AppStrings.homeExploreTooltip));
     await tester.pumpAndSettle();
 
     final NavigationBar nav = tester.widget<NavigationBar>(
@@ -145,7 +145,72 @@ void main() {
       find.byType(NavigationBar),
     );
     expect(nav.selectedIndex, 0);
-    expect(find.text(AppStrings.homeHeroTitle), findsOneWidget);
+    expect(find.text(AppStrings.homeWelcomeTitle), findsOneWidget);
+  });
+
+  testWidgets('Home presents sample recipes and regional discovery', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: AppShell()));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.homeWelcomeTitle), findsOneWidget);
+    expect(find.byType(SearchBar), findsOneWidget);
+    expect(find.text(AppStrings.homeFeaturedTitle), findsOneWidget);
+    expect(find.text(AppStrings.homePopularCategoriesTitle), findsOneWidget);
+    expect(find.text('Chettinad Pepper Chicken'), findsWidgets);
+
+    final Finder homeScrollable = find.byWidgetPredicate(
+      (Widget widget) =>
+          widget is Scrollable && widget.axisDirection == AxisDirection.down,
+    );
+    await tester.scrollUntilVisible(
+      find.text(AppStrings.homePopularRecipesTitle),
+      300,
+      scrollable: homeScrollable,
+    );
+    expect(find.text(AppStrings.homePopularRecipesTitle), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Madurai Kari Dosa'),
+      200,
+      scrollable: homeScrollable,
+    );
+    expect(find.text('Madurai Kari Dosa'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text(AppStrings.homeRegionalDiscoveryTitle),
+      300,
+      scrollable: homeScrollable,
+    );
+    expect(find.text(AppStrings.homeRegionalDiscoveryTitle), findsOneWidget);
+    expect(find.text('Kongunadu'), findsWidgets);
+    await tester.scrollUntilVisible(
+      find.text(AppStrings.homeRecentlyAddedTitle),
+      300,
+      scrollable: homeScrollable,
+    );
+    expect(find.text(AppStrings.homeRecentlyAddedTitle), findsOneWidget);
+  });
+
+  testWidgets('Home category chips filter recipe sections', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: AppShell()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Sweets'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Madurai Jigarthanda'),
+      300,
+      scrollable: find.byWidgetPredicate(
+        (Widget widget) =>
+            widget is Scrollable && widget.axisDirection == AxisDirection.down,
+      ),
+    );
+    expect(find.text('Madurai Jigarthanda'), findsOneWidget);
+    expect(find.text('Karaikudi Paal Paniyaram'), findsOneWidget);
+    expect(find.text('Chettinad Pepper Chicken'), findsNothing);
   });
 
   testWidgets('Reusable components render their core content', (

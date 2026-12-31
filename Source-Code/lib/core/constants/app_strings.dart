@@ -31,13 +31,21 @@ abstract final class AppStrings {
   static const String navProfile = 'Profile';
 
   // Home.
-  static const String homeHeroTitle = 'Craving something delicious?';
-  static const String homeHeroSubtitle =
-      'Discover menus from kitchens around you and order in just a few taps.';
-  static const String homeExploreCta = 'Explore dishes';
-  static const String highlightFast = 'Fast delivery';
-  static const String highlightRated = 'Top rated';
-  static const String highlightPay = 'Easy payment';
+  static const String homeWelcomeTitle = 'Vanakkam!';
+  static const String homeWelcomeSubtitle =
+      'Discover South India through its recipes and food stories.';
+  static const String homeSearchHint = 'Search dishes, ingredients, regions';
+  static const String homeExploreTooltip = 'Explore recipes';
+  static const String homeFeaturedTitle = 'Featured recipes';
+  static const String homePopularCategoriesTitle = 'Popular categories';
+  static const String homePopularRecipesTitle = 'Popular recipes';
+  static const String homeRegionalDiscoveryTitle = 'Discover by region';
+  static const String homeRecentlyAddedTitle = 'Recently added';
+  static const String homeSeeAll = 'See all';
+  static const String homeCategoryAll = 'All';
+  static const String homeNoRecipesTitle = 'No recipes found';
+  static const String homeNoRecipesSubtitle =
+      'Try another dish, ingredient or category.';
 
   // Shared component states.
   static const String componentErrorTitle = 'Something went wrong';
