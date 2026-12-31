@@ -187,11 +187,17 @@ class CoovikaSearchField extends StatelessWidget {
     required this.hintText,
     this.controller,
     this.onChanged,
+    this.onSubmitted,
+    this.showClearButton = false,
+    this.onClear,
   });
 
   final String hintText;
   final TextEditingController? controller;
   final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
+  final bool showClearButton;
+  final VoidCallback? onClear;
 
   @override
   Widget build(BuildContext context) {
@@ -201,6 +207,16 @@ class CoovikaSearchField extends StatelessWidget {
       leading: const Icon(Icons.search),
       elevation: const WidgetStatePropertyAll<double>(0),
       onChanged: onChanged,
+      onSubmitted: onSubmitted,
+      trailing: showClearButton && onClear != null
+          ? <Widget>[
+              IconButton(
+                tooltip: AppStrings.exploreSearchClear,
+                onPressed: onClear,
+                icon: const Icon(Icons.close),
+              ),
+            ]
+          : null,
     );
   }
 }

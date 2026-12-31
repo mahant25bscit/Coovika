@@ -25,11 +25,16 @@ void main() {
 
   test('older stored recipes receive the default cooking time', () {
     final Map<String, Object?> legacyRecipe =
-        RecipeSeedData.recipes.first.toJson()..remove('cookingTimeMinutes');
+        RecipeSeedData.recipes.first.toJson()
+          ..remove('preparationTimeMinutes')
+          ..remove('cookingTimeMinutes')
+          ..remove('servings');
 
     final Recipe decoded = Recipe.fromJson(legacyRecipe);
 
+    expect(decoded.preparationTimeMinutes, 15);
     expect(decoded.cookingTimeMinutes, 30);
+    expect(decoded.servings, 4);
   });
 
   test('repository seeds local data once and reads it offline', () async {
@@ -62,7 +67,6 @@ void main() {
         (await repository.getCatalog()).favoriteRecipeIds,
         contains(recipeId),
       );
-
       await repository.setFavorite(recipeId, false);
       expect(
         (await repository.getCatalog()).favoriteRecipeIds,
@@ -70,6 +74,19 @@ void main() {
       );
     },
   );
+
+  test('recent searches deduplicate, limit, and clear locally', () async {
+    final RecipeRepository repository = RecipeRepository();
+
+    await repository.addRecentSearch(' pepper ');
+    await repository.addRecentSearch('coffee');
+    await repository.addRecentSearch('PEPPER');
+
+    expect(await repository.getRecentSearches(), <String>['PEPPER', 'coffee']);
+
+    await repository.clearRecentSearches();
+    expect(await repository.getRecentSearches(), isEmpty);
+  });
 
   test('repository reports malformed local recipe data', () async {
     SharedPreferences.setMockInitialValues(<String, Object>{

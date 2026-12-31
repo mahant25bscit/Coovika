@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../features/recipe_details/screens/recipe_details_screen.dart';
 import '../../../model/ingredient.dart';
 import '../../../model/recipe.dart';
 import '../../../model/recipe_region.dart';
@@ -89,6 +90,19 @@ class _HomeScreenState extends State<HomeScreen> {
         SnackBar(content: Text('Could not update saved recipes: $error')),
       );
     }
+  }
+
+  Future<void> _openRecipe(Recipe recipe) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) => RecipeDetailsScreen(
+          recipe: recipe,
+          repository: _repository,
+          isFavorite: _favoriteRecipeIds.contains(recipe.id),
+        ),
+      ),
+    );
+    if (mounted) _reloadRecipes();
   }
 
   List<Recipe> _filterRecipes(List<Recipe> available) {
@@ -258,7 +272,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           onFavoriteChanged: (bool isFavorite) {
                             _changeFavorite(featured[index], isFavorite);
                           },
-                          onTap: widget.onExplore,
+                          onTap: () => _openRecipe(featured[index]),
                         ),
                       );
                     },
@@ -273,7 +287,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: AppConstants.spacingXs),
                 for (final Recipe recipe in popular)
-                  _recipeCard(recipe, widget.onExplore),
+                  _recipeCard(recipe, () => _openRecipe(recipe)),
               ],
               const SizedBox(height: AppConstants.spacingLg),
               _HomeSectionHeader(
@@ -304,7 +318,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: AppConstants.spacingXs),
                 for (final Recipe recipe in recent)
-                  _recipeCard(recipe, widget.onExplore),
+                  _recipeCard(recipe, () => _openRecipe(recipe)),
               ],
             ],
           ],

@@ -72,6 +72,43 @@ abstract final class AppStrings {
   static const String exploreNoResultsTitle = 'No matching recipes';
   static const String exploreNoResultsSubtitle =
       'Try another name, ingredient, region or category.';
+  static const String exploreClearFilters = 'Clear all';
+  static const String exploreSortLabel = 'Sort';
+  static const String exploreSortRecommended = 'Recommended';
+  static const String exploreSortName = 'Name';
+  static const String exploreSortCookingTime = 'Cooking time';
+  static const String exploreSortRating = 'Rating';
+  static const String exploreRegionAll = 'All regions';
+  static const String exploreQuickFilter = '30 min or less';
+  static const String exploreCollectionsTitle = 'Collections';
+  static const String exploreCollectionAll = 'All recipes';
+  static const String exploreCollectionFeatured = 'Featured';
+  static const String exploreCollectionPopular = 'Popular';
+  static const String exploreCollectionRecent = 'Recently added';
+  static const String exploreCategoriesTitle = 'Categories';
+  static const String exploreRegionsTitle = 'Regions';
+  static const String exploreRecentSearches = 'Recent searches';
+  static const String exploreClearRecentSearches = 'Clear';
+  static const String exploreSearchClear = 'Clear search';
+
+  // Recipe details and cooking.
+  static const String recipeDetailsTitle = 'Recipe details';
+  static const String recipePreparationTime = 'Prep';
+  static const String recipeCookTime = 'Cook';
+  static const String recipeServings = 'Servings';
+  static const String recipeIngredients = 'Ingredients';
+  static const String recipeInstructions = 'Instructions';
+  static const String recipeCulturalBackground = 'Cultural background';
+  static const String recipeSampleStoryNotice =
+      'Sample story for illustration only. Verify cultural details with trusted local sources before publishing.';
+  static const String recipeCookingMode = 'Start cooking';
+  static const String recipeCookingModeExit = 'Exit cooking mode';
+  static const String recipeStepPrevious = 'Previous';
+  static const String recipeStepNext = 'Next step';
+  static const String recipeCookingComplete = 'Finish';
+  static const String recipeCookingModeLabel = 'Cooking mode';
+  static const String recipeQuantityScalingNote =
+      'Numeric quantities adjust with servings; descriptive amounts stay unchanged.';
 
   // Saved.
   static const String savedTitle = 'Saved';

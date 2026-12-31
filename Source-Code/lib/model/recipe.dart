@@ -11,7 +11,9 @@ class Recipe {
     required this.description,
     required this.priceRupees,
     required this.rating,
+    this.preparationTimeMinutes = 15,
     this.cookingTimeMinutes = 30,
+    this.servings = 4,
     required this.category,
     required this.region,
     required this.culturalStory,
@@ -27,7 +29,9 @@ class Recipe {
   final String description;
   final int priceRupees;
   final double rating;
+  final int preparationTimeMinutes;
   final int cookingTimeMinutes;
+  final int servings;
   final RecipeCategory category;
   final RecipeRegion region;
   final CulturalStory culturalStory;
@@ -43,7 +47,9 @@ class Recipe {
     'description': description,
     'priceRupees': priceRupees,
     'rating': rating,
+    'preparationTimeMinutes': preparationTimeMinutes,
     'cookingTimeMinutes': cookingTimeMinutes,
+    'servings': servings,
     'category': category.toJson(),
     'region': region.toJson(),
     'culturalStory': culturalStory.toJson(),
@@ -64,7 +70,9 @@ class Recipe {
     final Object? description = json['description'];
     final Object? priceRupees = json['priceRupees'];
     final Object? rating = json['rating'];
+    final Object? preparationTimeMinutes = json['preparationTimeMinutes'];
     final Object? cookingTimeMinutes = json['cookingTimeMinutes'];
+    final Object? servings = json['servings'];
     final Object? isFeatured = json['isFeatured'];
     final Object? isPopular = json['isPopular'];
     final Object? isRecent = json['isRecent'];
@@ -74,6 +82,8 @@ class Recipe {
         description is! String ||
         priceRupees is! int ||
         rating is! num ||
+        (preparationTimeMinutes != null && preparationTimeMinutes is! int) ||
+        (servings != null && servings is! int) ||
         (cookingTimeMinutes != null && cookingTimeMinutes is! int)) {
       throw const FormatException('Recipe has missing or invalid fields.');
     }
@@ -82,6 +92,13 @@ class Recipe {
         (isRecent != null && isRecent is! bool)) {
       throw const FormatException('Recipe flags must be booleans.');
     }
+    if (preparationTimeMinutes is int && preparationTimeMinutes < 0 ||
+        cookingTimeMinutes is int && cookingTimeMinutes < 0 ||
+        servings is int && servings < 1) {
+      throw const FormatException(
+        'Recipe times cannot be negative and servings must be positive.',
+      );
+    }
 
     return Recipe(
       id: id,
@@ -89,7 +106,11 @@ class Recipe {
       description: description,
       priceRupees: priceRupees,
       rating: rating.toDouble(),
+      preparationTimeMinutes: preparationTimeMinutes is int
+          ? preparationTimeMinutes
+          : 15,
       cookingTimeMinutes: cookingTimeMinutes is int ? cookingTimeMinutes : 30,
+      servings: servings is int ? servings : 4,
       category: RecipeCategory.fromJson(_readMap(json['category'], 'category')),
       region: RecipeRegion.fromJson(_readMap(json['region'], 'region')),
       culturalStory: CulturalStory.fromJson(

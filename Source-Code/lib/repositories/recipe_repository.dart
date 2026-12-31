@@ -7,6 +7,8 @@ import '../model/recipe_region.dart';
 
 /// Provides recipe content to UI layers while keeping storage details local.
 class RecipeRepository {
+  static const int maxRecentSearches = 6;
+
   RecipeRepository({RecipeLocalDataSource? localDataSource})
     : _localDataSource = localDataSource ?? SharedPreferencesRecipeDataSource();
 
@@ -54,6 +56,27 @@ class RecipeRepository {
       favoriteIds.remove(recipeId);
     }
     await _localDataSource.writeFavoriteRecipeIds(favoriteIds);
+  }
+
+  Future<List<String>> getRecentSearches() {
+    return _localDataSource.readRecentSearches();
+  }
+
+  Future<void> addRecentSearch(String query) async {
+    final String normalized = query.trim();
+    if (normalized.isEmpty) return;
+    final List<String> existing = await _localDataSource.readRecentSearches();
+    final List<String> updated = <String>[
+      normalized,
+      ...existing.where(
+        (String entry) => entry.toLowerCase() != normalized.toLowerCase(),
+      ),
+    ].take(maxRecentSearches).toList(growable: false);
+    await _localDataSource.writeRecentSearches(updated);
+  }
+
+  Future<void> clearRecentSearches() {
+    return _localDataSource.writeRecentSearches(const <String>[]);
   }
 
   Future<List<RecipeCategory>> getCategories() async {

@@ -8,6 +8,7 @@ import 'recipe_local_data_source.dart';
 class SharedPreferencesRecipeDataSource implements RecipeLocalDataSource {
   static const String storageKey = 'coovika_recipes_v1';
   static const String favoritesStorageKey = 'coovika_favorite_recipes_v1';
+  static const String recentSearchesStorageKey = 'coovika_recent_searches_v1';
 
   @override
   Future<List<Recipe>?> readRecipes() async {
@@ -67,6 +68,26 @@ class SharedPreferencesRecipeDataSource implements RecipeLocalDataSource {
     );
     if (!saved) {
       throw StateError('Could not persist favorite recipes to local storage.');
+    }
+  }
+
+  @override
+  Future<List<String>> readRecentSearches() async {
+    final SharedPreferences preferences = await SharedPreferences.getInstance();
+    return List<String>.unmodifiable(
+      preferences.getStringList(recentSearchesStorageKey) ?? <String>[],
+    );
+  }
+
+  @override
+  Future<void> writeRecentSearches(List<String> searches) async {
+    final SharedPreferences preferences = await SharedPreferences.getInstance();
+    final bool saved = await preferences.setStringList(
+      recentSearchesStorageKey,
+      searches,
+    );
+    if (!saved) {
+      throw StateError('Could not persist recent searches to local storage.');
     }
   }
 }

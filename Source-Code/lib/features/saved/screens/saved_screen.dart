@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../features/recipe_details/screens/recipe_details_screen.dart';
 import '../../../model/recipe.dart';
 import '../../../repositories/recipe_repository.dart';
 import '../../../shared/widgets/coovika_components.dart';
@@ -75,6 +76,22 @@ class _SavedScreenState extends State<SavedScreen> {
     }
   }
 
+  Future<void> _openRecipe(Recipe recipe) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) => RecipeDetailsScreen(
+          recipe: recipe,
+          repository: _repository,
+          isFavorite: _favoriteRecipeIds.contains(recipe.id),
+        ),
+      ),
+    );
+    if (!mounted) return;
+    setState(() {
+      _catalogFuture = _loadCatalog();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -126,6 +143,7 @@ class _SavedScreenState extends State<SavedScreen> {
                 },
                 favoriteRecipeIds: _favoriteRecipeIds,
                 onFavoriteChanged: _changeFavorite,
+                onRecipeTap: _openRecipe,
               ),
             ],
           );

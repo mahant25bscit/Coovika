@@ -27,6 +27,54 @@ void main() {
     expect(find.text('Kumbakonam Degree Coffee'), findsOneWidget);
   });
 
+  testWidgets('Explore collections filter recipes and clear all filters', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await tester.pumpWidget(const MaterialApp(home: ExploreScreen()));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(
+      find.widgetWithText(ChoiceChip, AppStrings.exploreCollectionFeatured),
+    );
+    await tester.tap(
+      find.widgetWithText(ChoiceChip, AppStrings.exploreCollectionFeatured),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('2 recipes'), findsNWidgets(2));
+    expect(find.text('Chettinad Pepper Chicken'), findsOneWidget);
+
+    await tester.ensureVisible(find.text(AppStrings.exploreClearFilters));
+    await tester.tap(find.text(AppStrings.exploreClearFilters));
+    await tester.pumpAndSettle();
+    expect(find.text('8 recipes'), findsNWidgets(2));
+  });
+
+  testWidgets('Explore searches ingredients and keeps recent searches', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await tester.pumpWidget(const MaterialApp(home: ExploreScreen()));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(SearchBar), 'nannari');
+    await tester.pumpAndSettle();
+    expect(find.text('Madurai Jigarthanda'), findsOneWidget);
+    expect(find.text('Chettinad Pepper Chicken'), findsNothing);
+
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(AppStrings.exploreSearchClear));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.exploreRecentSearches), findsOneWidget);
+    expect(find.widgetWithText(ActionChip, 'nannari'), findsOneWidget);
+
+    await tester.tap(find.text(AppStrings.exploreClearRecentSearches));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.exploreRecentSearches), findsNothing);
+  });
+
   testWidgets('Explore displays an empty state for an empty local store', (
     WidgetTester tester,
   ) async {
@@ -121,6 +169,12 @@ class _RetryingDataSource implements RecipeLocalDataSource {
 
   @override
   Future<void> writeFavoriteRecipeIds(Set<String> recipeIds) async {}
+
+  @override
+  Future<List<String>> readRecentSearches() async => <String>[];
+
+  @override
+  Future<void> writeRecentSearches(List<String> searches) async {}
 }
 
 class _PendingDataSource implements RecipeLocalDataSource {
@@ -139,4 +193,10 @@ class _PendingDataSource implements RecipeLocalDataSource {
 
   @override
   Future<void> writeFavoriteRecipeIds(Set<String> recipeIds) async {}
+
+  @override
+  Future<List<String>> readRecentSearches() async => <String>[];
+
+  @override
+  Future<void> writeRecentSearches(List<String> searches) async {}
 }
