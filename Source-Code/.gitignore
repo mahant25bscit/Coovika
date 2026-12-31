@@ -35,10 +35,10 @@ migrate_working_dir/
 /build/
 /coverage/
 
-# Symbolication related
+# Symbolication 
 app.*.symbols
 
-# Obfuscation related
+# Obfuscation 
 app.*.map.json
 
 # Android Studio will place build artifacts here
