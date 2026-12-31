@@ -21,6 +21,10 @@ abstract final class AppStrings {
   static const String highlightRated = 'Top rated';
   static const String highlightPay = 'Easy payment';
 
+  // Shared component states.
+  static const String componentErrorTitle = 'Something went wrong';
+  static const String componentRetry = 'Retry';
+
   // Menu.
   static const String menuTitle = 'Menu';
   static const String menuPlaceholderTitle = 'Menu is taking shape';

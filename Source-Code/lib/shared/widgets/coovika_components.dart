@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/constants/app_strings.dart';
 import '../../themes/app_decorations.dart';
 
 class CoovikaButton extends StatelessWidget {
@@ -19,22 +20,23 @@ class CoovikaButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Widget child = isLoading
-        ? const SizedBox(
-            width: 20,
-            height: 20,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          )
-        : Text(label);
-
-    if (icon != null) {
+    if (icon != null || isLoading) {
       return FilledButton.icon(
         onPressed: isLoading ? null : onPressed,
-        icon: Icon(icon),
-        label: child,
+        icon: isLoading
+            ? SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Theme.of(context).colorScheme.onPrimary,
+                ),
+              )
+            : Icon(icon),
+        label: Text(label),
       );
     }
-    return FilledButton(onPressed: isLoading ? null : onPressed, child: child);
+    return FilledButton(onPressed: onPressed, child: Text(label));
   }
 }
 
@@ -209,20 +211,51 @@ class CoovikaImageContainer extends StatelessWidget {
     this.width,
     this.height,
     this.icon = Icons.fastfood_outlined,
+    this.image,
+    this.semanticLabel,
   });
 
   final double? width;
   final double? height;
   final IconData icon;
+  final ImageProvider<Object>? image;
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
     final ColorScheme colors = Theme.of(context).colorScheme;
-    return Container(
-      width: width,
-      height: height,
-      decoration: AppDecorations.imagePlaceholder(context),
-      child: Icon(icon, size: 38, color: colors.onPrimaryContainer),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
+      child: Container(
+        width: width,
+        height: height,
+        decoration: AppDecorations.imagePlaceholder(context),
+        child: image == null
+            ? _placeholder(colors)
+            : Image(
+                image: image!,
+                fit: BoxFit.cover,
+                semanticLabel: semanticLabel,
+                errorBuilder:
+                    (
+                      BuildContext context,
+                      Object error,
+                      StackTrace? stackTrace,
+                    ) {
+                      return _placeholder(colors, hasError: true);
+                    },
+              ),
+      ),
+    );
+  }
+
+  Widget _placeholder(ColorScheme colors, {bool hasError = false}) {
+    return Center(
+      child: Icon(
+        hasError ? Icons.broken_image_outlined : icon,
+        size: 38,
+        color: colors.onPrimaryContainer,
+      ),
     );
   }
 }
@@ -300,7 +333,7 @@ class CoovikaEmptyState extends StatelessWidget {
                 height: 1.4,
               ),
             ),
-            if (actionLabel != null) ...<Widget>[
+            if (actionLabel != null && onAction != null) ...<Widget>[
               const SizedBox(height: AppConstants.spacingLg),
               CoovikaButton(label: actionLabel!, onPressed: onAction),
             ],
@@ -321,9 +354,9 @@ class CoovikaErrorState extends StatelessWidget {
   Widget build(BuildContext context) {
     return CoovikaEmptyState(
       icon: Icons.error_outline,
-      title: 'Something went wrong',
+      title: AppStrings.componentErrorTitle,
       message: message,
-      actionLabel: onRetry == null ? null : 'Retry',
+      actionLabel: onRetry == null ? null : AppStrings.componentRetry,
       onAction: onRetry,
     );
   }
