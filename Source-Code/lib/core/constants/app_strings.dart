@@ -46,6 +46,11 @@ abstract final class AppStrings {
   static const String homeNoRecipesTitle = 'No recipes found';
   static const String homeNoRecipesSubtitle =
       'Try another dish, ingredient or category.';
+  static const String homeEmptyTitle = 'Recipes are on their way';
+  static const String homeEmptySubtitle =
+      'There are no saved recipes on this device yet.';
+  static const String homeLoading = 'Loading your recipes';
+  static const String homeExploreCta = 'Explore recipes';
 
   // Shared component states.
   static const String componentErrorTitle = 'Something went wrong';
@@ -53,9 +58,15 @@ abstract final class AppStrings {
 
   // Explore.
   static const String exploreTitle = 'Explore';
-  static const String explorePlaceholderTitle = 'Explore is taking shape';
-  static const String explorePlaceholderSubtitle =
-      'Categories, dishes and search will be added here in the next steps.';
+  static const String exploreSearchHint =
+      'Search recipes, regions, ingredients';
+  static const String exploreLoading = 'Loading recipes from this device';
+  static const String exploreEmptyTitle = 'No recipes available';
+  static const String exploreEmptySubtitle =
+      'Recipes stored on this device will appear here.';
+  static const String exploreNoResultsTitle = 'No matching recipes';
+  static const String exploreNoResultsSubtitle =
+      'Try another name, ingredient, region or category.';
 
   // Saved.
   static const String savedTitle = 'Saved';

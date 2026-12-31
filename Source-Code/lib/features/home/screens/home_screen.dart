@@ -2,37 +2,60 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../model/ingredient.dart';
+import '../../../model/recipe.dart';
+import '../../../model/recipe_region.dart';
+import '../../../repositories/recipe_repository.dart';
 import '../../../shared/widgets/coovika_components.dart';
+import '../../../shared/widgets/recipe_visuals.dart';
 import '../../../themes/app_decorations.dart';
-import '../data/home_sample_data.dart';
 
-/// Recipe discovery landing page with searchable and filterable sample content.
+/// Recipe discovery landing page backed by the local recipe repository.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.onExplore});
+  const HomeScreen({super.key, required this.onExplore, this.repository});
 
   final VoidCallback onExplore;
+  final RecipeRepository? repository;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  late final RecipeRepository _repository;
+  late Future<List<Recipe>> _recipesFuture;
   String _selectedCategory = AppStrings.homeCategoryAll;
   String _searchQuery = '';
 
-  List<HomeRecipe> get _filteredRecipes {
+  @override
+  void initState() {
+    super.initState();
+    _repository = widget.repository ?? RecipeRepository();
+    _recipesFuture = _repository.getRecipes();
+  }
+
+  void _reloadRecipes() {
+    setState(() {
+      _recipesFuture = _repository.getRecipes();
+    });
+  }
+
+  List<Recipe> _filterRecipes(List<Recipe> available) {
     final String query = _searchQuery.trim().toLowerCase();
-    return HomeSampleData.recipes.where((HomeRecipe recipe) {
+    return available.where((Recipe recipe) {
       final bool categoryMatches =
           _selectedCategory == AppStrings.homeCategoryAll ||
-          recipe.category == _selectedCategory;
+          recipe.category.name == _selectedCategory;
       final bool queryMatches =
           query.isEmpty ||
           <String>[
             recipe.name,
             recipe.description,
-            recipe.category,
-            recipe.region,
+            recipe.category.name,
+            recipe.region.name,
+            ...recipe.ingredients.map(
+              (Ingredient ingredient) => ingredient.name,
+            ),
           ].any((String value) => value.toLowerCase().contains(query));
       return categoryMatches && queryMatches;
     }).toList();
@@ -40,16 +63,72 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final List<HomeRecipe> recipes = _filteredRecipes;
-    final List<HomeRecipe> featured = recipes
-        .where((HomeRecipe recipe) => recipe.isFeatured)
+    return FutureBuilder<List<Recipe>>(
+      future: _recipesFuture,
+      builder: (BuildContext context, AsyncSnapshot<List<Recipe>> snapshot) {
+        if (snapshot.hasError) {
+          return Scaffold(
+            body: SafeArea(
+              child: CoovikaErrorState(
+                message:
+                    'Your local recipes could not be loaded: ${snapshot.error}',
+                onRetry: _reloadRecipes,
+              ),
+            ),
+          );
+        }
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Scaffold(
+            body: SafeArea(
+              child: CoovikaLoadingIndicator(message: AppStrings.homeLoading),
+            ),
+          );
+        }
+
+        final List<Recipe>? available = snapshot.data;
+        if (available == null) {
+          return const Scaffold(
+            body: SafeArea(
+              child: CoovikaErrorState(
+                message: 'The local recipe repository returned no data.',
+              ),
+            ),
+          );
+        }
+        if (available.isEmpty) {
+          return Scaffold(
+            body: SafeArea(
+              child: CoovikaEmptyState(
+                icon: Icons.menu_book_outlined,
+                title: AppStrings.homeEmptyTitle,
+                message: AppStrings.homeEmptySubtitle,
+                actionLabel: AppStrings.homeExploreCta,
+                onAction: widget.onExplore,
+              ),
+            ),
+          );
+        }
+
+        return _buildDashboard(context, available);
+      },
+    );
+  }
+
+  Widget _buildDashboard(BuildContext context, List<Recipe> available) {
+    final List<Recipe> recipes = _filterRecipes(available);
+    final List<Recipe> featured = recipes
+        .where((Recipe recipe) => recipe.isFeatured)
         .toList();
-    final List<HomeRecipe> popular = recipes
-        .where((HomeRecipe recipe) => recipe.isPopular)
+    final List<Recipe> popular = recipes
+        .where((Recipe recipe) => recipe.isPopular)
         .toList();
-    final List<HomeRecipe> recent = recipes
-        .where((HomeRecipe recipe) => recipe.isRecent)
+    final List<Recipe> recent = recipes
+        .where((Recipe recipe) => recipe.isRecent)
         .toList();
+    final List<String> categories = <String>[
+      AppStrings.homeCategoryAll,
+      ...<String>{for (final Recipe recipe in available) recipe.category.name},
+    ];
 
     return Scaffold(
       body: SafeArea(
@@ -76,11 +155,11 @@ class _HomeScreenState extends State<HomeScreen> {
               height: 44,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                itemCount: HomeSampleData.categories.length,
+                itemCount: categories.length,
                 separatorBuilder: (BuildContext context, int index) =>
                     const SizedBox(width: AppConstants.spacingSm),
                 itemBuilder: (BuildContext context, int index) {
-                  final String category = HomeSampleData.categories[index];
+                  final String category = categories[index];
                   return CoovikaCategoryChip(
                     label: category,
                     selected: category == _selectedCategory,
@@ -135,15 +214,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   onExplore: widget.onExplore,
                 ),
                 const SizedBox(height: AppConstants.spacingXs),
-                for (final HomeRecipe recipe in popular)
-                  CoovikaRecipeCard(
-                    title: recipe.name,
-                    subtitle: '${recipe.region} · ${recipe.description}',
-                    price: recipe.price,
-                    rating: recipe.rating,
-                    icon: recipe.icon,
-                    onTap: widget.onExplore,
-                  ),
+                for (final Recipe recipe in popular)
+                  _recipeCard(recipe, widget.onExplore),
               ],
               const SizedBox(height: AppConstants.spacingLg),
               _HomeSectionHeader(
@@ -155,12 +227,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 height: 142,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
-                  itemCount: HomeSampleData.regions.length,
+                  itemCount: _uniqueRegions(available).length,
                   separatorBuilder: (BuildContext context, int index) =>
                       const SizedBox(width: AppConstants.spacingSm),
                   itemBuilder: (BuildContext context, int index) {
                     return _RegionCard(
-                      region: HomeSampleData.regions[index],
+                      region: _uniqueRegions(available)[index],
                       onTap: widget.onExplore,
                     );
                   },
@@ -173,21 +245,33 @@ class _HomeScreenState extends State<HomeScreen> {
                   onExplore: widget.onExplore,
                 ),
                 const SizedBox(height: AppConstants.spacingXs),
-                for (final HomeRecipe recipe in recent)
-                  CoovikaRecipeCard(
-                    title: recipe.name,
-                    subtitle: '${recipe.region} · ${recipe.description}',
-                    price: recipe.price,
-                    rating: recipe.rating,
-                    icon: recipe.icon,
-                    onTap: widget.onExplore,
-                  ),
+                for (final Recipe recipe in recent)
+                  _recipeCard(recipe, widget.onExplore),
               ],
             ],
           ],
         ),
       ),
     );
+  }
+
+  Widget _recipeCard(Recipe recipe, VoidCallback onTap) {
+    return CoovikaRecipeCard(
+      title: recipe.name,
+      subtitle: '${recipe.region.name} · ${recipe.description}',
+      price: '₹${recipe.priceRupees}',
+      rating: recipe.rating.toStringAsFixed(1),
+      icon: RecipeVisuals.iconFor(recipe),
+      onTap: onTap,
+    );
+  }
+
+  List<RecipeRegion> _uniqueRegions(List<Recipe> recipes) {
+    final Map<String, RecipeRegion> regions = <String, RecipeRegion>{};
+    for (final Recipe recipe in recipes) {
+      regions.putIfAbsent(recipe.region.id, () => recipe.region);
+    }
+    return regions.values.toList(growable: false);
   }
 }
 
@@ -262,7 +346,7 @@ class _HomeSectionHeader extends StatelessWidget {
 class _FeaturedRecipeCard extends StatelessWidget {
   const _FeaturedRecipeCard({required this.recipe, required this.onTap});
 
-  final HomeRecipe recipe;
+  final Recipe recipe;
   final VoidCallback onTap;
 
   @override
@@ -282,7 +366,7 @@ class _FeaturedRecipeCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: <Widget>[
-                  CoovikaImageContainer(icon: recipe.icon),
+                  CoovikaImageContainer(icon: RecipeVisuals.iconFor(recipe)),
                   Positioned(
                     top: AppConstants.spacingSm,
                     left: AppConstants.spacingSm,
@@ -298,7 +382,7 @@ class _FeaturedRecipeCard extends StatelessWidget {
                         ),
                       ),
                       child: Text(
-                        recipe.region,
+                        recipe.region.name,
                         style: text.labelSmall?.copyWith(
                           color: colors.primary,
                           fontWeight: FontWeight.w800,
@@ -335,7 +419,7 @@ class _FeaturedRecipeCard extends StatelessWidget {
                   Row(
                     children: <Widget>[
                       Text(
-                        recipe.price,
+                        '₹${recipe.priceRupees}',
                         style: text.titleSmall?.copyWith(
                           color: colors.primary,
                           fontWeight: FontWeight.w900,
@@ -348,7 +432,10 @@ class _FeaturedRecipeCard extends StatelessWidget {
                         color: colors.tertiary,
                       ),
                       const SizedBox(width: AppConstants.spacingXs),
-                      Text(recipe.rating, style: text.labelMedium),
+                      Text(
+                        recipe.rating.toStringAsFixed(1),
+                        style: text.labelMedium,
+                      ),
                     ],
                   ),
                 ],
@@ -364,7 +451,7 @@ class _FeaturedRecipeCard extends StatelessWidget {
 class _RegionCard extends StatelessWidget {
   const _RegionCard({required this.region, required this.onTap});
 
-  final HomeRegion region;
+  final RecipeRegion region;
   final VoidCallback onTap;
 
   @override
@@ -385,7 +472,11 @@ class _RegionCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Icon(region.icon, color: colors.primary, size: 26),
+                Icon(
+                  RecipeVisuals.iconForRegion(region),
+                  color: colors.primary,
+                  size: 26,
+                ),
                 const Spacer(),
                 Text(
                   region.name,

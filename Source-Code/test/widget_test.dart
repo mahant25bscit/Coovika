@@ -125,7 +125,7 @@ void main() {
       find.byType(NavigationBar),
     );
     expect(nav.selectedIndex, 1);
-    expect(find.text(AppStrings.explorePlaceholderTitle), findsOneWidget);
+    expect(find.text('Chettinad Pepper Chicken'), findsOneWidget);
   });
 
   testWidgets('System back from another tab returns to Home', (
