@@ -1,13 +1,101 @@
+import 'package:coovika/app.dart';
+import 'package:coovika/core/constants/app_strings.dart';
+import 'package:coovika/shared/widgets/coovika_components.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:rainwater_calculator/app.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('App shell renders navigation', (tester) async {
-    await tester.pumpWidget(const RainWaterApp());
-    expect(find.text('RainWater'), findsOneWidget);
-    expect(find.text('Calculate'), findsOneWidget);
-    expect(find.text('History'), findsOneWidget);
-    expect(find.text('Guide'), findsOneWidget);
+  testWidgets('Coovika shell renders brand, navigation and starts on Home',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const CoovikaApp());
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MaterialApp), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.text(AppStrings.appName), findsOneWidget);
+
+    final NavigationBar nav =
+        tester.widget<NavigationBar>(find.byType(NavigationBar));
+    expect(nav.selectedIndex, 0);
+
+    for (final String label in <String>[
+      AppStrings.navHome,
+      AppStrings.navMenu,
+      AppStrings.navCart,
+      AppStrings.navProfile,
+    ]) {
+      expect(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text(label),
+        ),
+        findsOneWidget,
+      );
+    }
+  });
+
+  testWidgets('Bottom navigation switches to the Cart tab',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const CoovikaApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text(AppStrings.navCart),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final NavigationBar nav =
+        tester.widget<NavigationBar>(find.byType(NavigationBar));
+    expect(nav.selectedIndex, 2);
+    expect(find.text(AppStrings.cartEmptyTitle), findsOneWidget);
+  });
+
+  testWidgets('Home CTA switches to the Menu tab',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const CoovikaApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(AppStrings.homeBrowseCta));
+    await tester.pumpAndSettle();
+
+    final NavigationBar nav =
+        tester.widget<NavigationBar>(find.byType(NavigationBar));
+    expect(nav.selectedIndex, 1);
+    expect(find.text(AppStrings.menuPlaceholderTitle), findsOneWidget);
+  });
+
+  testWidgets('Reusable components render their core content',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: Column(
+              children: <Widget>[
+                CoovikaSearchField(hintText: 'Search dishes'),
+                CoovikaCategoryChip(label: 'Popular', selected: true),
+                CoovikaSectionHeader(title: 'Recommended'),
+                CoovikaRecipeCard(
+                  title: 'Heritage bowl',
+                  subtitle: 'A warm, comforting favourite',
+                  price: '₹249',
+                  rating: '4.8',
+                ),
+                CoovikaLoadingIndicator(message: 'Loading menu'),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(SearchBar), findsOneWidget);
+    expect(find.text('Popular'), findsOneWidget);
+    expect(find.text('Recommended'), findsOneWidget);
+    expect(find.text('Heritage bowl'), findsOneWidget);
+    expect(find.text('Loading menu'), findsOneWidget);
   });
 }
