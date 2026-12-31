@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [c7cfaae] - 2026-12-31 11:34:55 IST
+
+- **Progression**: `9942621` --> `c7cfaae`
+- **Old Commit Hash**: `9942621`
+- **New Commit Hash**: `c7cfaae`
+- **Timestamp (IST)**: `2026-12-31 11:34:55 IST`
+- **Commit Message**: `chore: harden root gitignore and sync flutter lockfile`
+
+### Progression Summary
+Hardened the repository-root .gitignore so whole-root pushes stay clean: it now ignores keylogger *.log captures, Flutter/Dart build and cache folders, Android local.properties and signing secrets, and APK/AAB build artifacts.
+The active session log setup/keylogger/Windows/logs/2026-12-31__11-15-25.log is now ignored, so a root-level git add can no longer stage raw keystroke data; build outputs and machine config were already ignored inside Source-Code.
+Synced Source-Code/pubspec.lock after flutter pub get, adding the flutter_launcher_icons packages and aligning transitive versions with pubspec.yaml; no application feature code changed.
+The existing app was verified after the dependency sync with flutter analyze (No issues found) and flutter test (All tests passed, 1 test).
+
+### Keylogger Report
+Per the selected privacy setting, the newest keylogger log was handled by metadata only and its contents were not read, printed, or reconstructed.
+Newest file: setup/keylogger/Windows/logs/2026-12-31__11-15-25.log (663 bytes, last modified 2026-12-31 11:31:04 IST); its size changed slightly between checks, consistent with an active local capture.
+The file remains untracked and is now covered by the new root *.log rule, so no keystroke data was staged or committed; the only tracked file in that logs folder remains the pre-existing logs/log.txt placeholder.
+Keylogger BUILT/RUNNING/LOGGING status will be checked with setup/keylogger/Windows/check.ps1 at the final release step.
+
+---
+
 ## [a2b4a70] - 2026-12-10 23:51:22 IST
 
 - **Progression**: `a46535e` --> `57bde24` --> `a2b4a70`
