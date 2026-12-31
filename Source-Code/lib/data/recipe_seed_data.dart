@@ -72,6 +72,7 @@ abstract final class RecipeSeedData {
           'Curry-leaf aroma, hand-ground pepper and slow-roasted spices.',
       priceRupees: 289,
       rating: 4.9,
+      cookingTimeMinutes: 35,
       category: nonVegetarian,
       region: chettinad,
       culturalStory: CulturalStory(
@@ -111,6 +112,7 @@ abstract final class RecipeSeedData {
       description: 'Seeraga samba rice layered with mushrooms and fresh herbs.',
       priceRupees: 249,
       rating: 4.8,
+      cookingTimeMinutes: 45,
       category: vegetarian,
       region: kongunadu,
       culturalStory: CulturalStory(
@@ -149,6 +151,7 @@ abstract final class RecipeSeedData {
       description: 'Crisp dosa topped with a peppery minced-meat masala.',
       priceRupees: 199,
       rating: 4.7,
+      cookingTimeMinutes: 35,
       category: nonVegetarian,
       region: madurai,
       culturalStory: CulturalStory(
@@ -185,6 +188,7 @@ abstract final class RecipeSeedData {
           'Strong filter coffee finished with a smooth layer of froth.',
       priceRupees: 69,
       rating: 4.8,
+      cookingTimeMinutes: 10,
       category: breakfast,
       region: kumbakonam,
       culturalStory: CulturalStory(
@@ -222,6 +226,7 @@ abstract final class RecipeSeedData {
           'Soft rice-and-urad dumplings with gently sweetened coconut milk.',
       priceRupees: 139,
       rating: 4.8,
+      cookingTimeMinutes: 45,
       category: sweets,
       region: chettinad,
       culturalStory: CulturalStory(
@@ -259,6 +264,7 @@ abstract final class RecipeSeedData {
           'A cool local favourite with milk, almond gum and sarsaparilla.',
       priceRupees: 99,
       rating: 4.9,
+      cookingTimeMinutes: 20,
       category: sweets,
       region: madurai,
       culturalStory: CulturalStory(
@@ -296,6 +302,7 @@ abstract final class RecipeSeedData {
           'Seasonal vegetables simmered in coconut milk and whole spices.',
       priceRupees: 189,
       rating: 4.7,
+      cookingTimeMinutes: 35,
       category: vegetarian,
       region: malabar,
       culturalStory: CulturalStory(
@@ -333,6 +340,7 @@ abstract final class RecipeSeedData {
           'Fragrant short-grain rice with toasted spices and tender chicken.',
       priceRupees: 319,
       rating: 4.8,
+      cookingTimeMinutes: 65,
       category: nonVegetarian,
       region: dindigul,
       culturalStory: CulturalStory(

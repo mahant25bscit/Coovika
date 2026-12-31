@@ -7,15 +7,22 @@ import '../../../model/recipe.dart';
 import '../../../model/recipe_region.dart';
 import '../../../repositories/recipe_repository.dart';
 import '../../../shared/widgets/coovika_components.dart';
+import '../../../shared/widgets/recipe_card.dart';
 import '../../../shared/widgets/recipe_visuals.dart';
 import '../../../themes/app_decorations.dart';
 
 /// Recipe discovery landing page backed by the local recipe repository.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.onExplore, this.repository});
+  const HomeScreen({
+    super.key,
+    required this.onExplore,
+    this.repository,
+    this.isActive = true,
+  });
 
   final VoidCallback onExplore;
   final RecipeRepository? repository;
+  final bool isActive;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -23,7 +30,8 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   late final RecipeRepository _repository;
-  late Future<List<Recipe>> _recipesFuture;
+  late Future<RecipeCatalog> _catalogFuture;
+  Set<String> _favoriteRecipeIds = <String>{};
   String _selectedCategory = AppStrings.homeCategoryAll;
   String _searchQuery = '';
 
@@ -31,13 +39,56 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _repository = widget.repository ?? RecipeRepository();
-    _recipesFuture = _repository.getRecipes();
+    _catalogFuture = _loadCatalog();
+  }
+
+  @override
+  void didUpdateWidget(covariant HomeScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isActive && !oldWidget.isActive) {
+      _catalogFuture = _loadCatalog();
+    }
   }
 
   void _reloadRecipes() {
     setState(() {
-      _recipesFuture = _repository.getRecipes();
+      _catalogFuture = _loadCatalog();
     });
+  }
+
+  Future<RecipeCatalog> _loadCatalog() async {
+    final RecipeCatalog catalog = await _repository.getCatalog();
+    _favoriteRecipeIds = <String>{...catalog.favoriteRecipeIds};
+    return catalog;
+  }
+
+  Future<void> _changeFavorite(Recipe recipe, bool isFavorite) async {
+    final bool wasFavorite = _favoriteRecipeIds.contains(recipe.id);
+    if (wasFavorite == isFavorite) return;
+
+    setState(() {
+      if (isFavorite) {
+        _favoriteRecipeIds.add(recipe.id);
+      } else {
+        _favoriteRecipeIds.remove(recipe.id);
+      }
+    });
+
+    try {
+      await _repository.setFavorite(recipe.id, isFavorite);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        if (wasFavorite) {
+          _favoriteRecipeIds.add(recipe.id);
+        } else {
+          _favoriteRecipeIds.remove(recipe.id);
+        }
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not update saved recipes: $error')),
+      );
+    }
   }
 
   List<Recipe> _filterRecipes(List<Recipe> available) {
@@ -63,9 +114,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<List<Recipe>>(
-      future: _recipesFuture,
-      builder: (BuildContext context, AsyncSnapshot<List<Recipe>> snapshot) {
+    return FutureBuilder<RecipeCatalog>(
+      future: _catalogFuture,
+      builder: (BuildContext context, AsyncSnapshot<RecipeCatalog> snapshot) {
         if (snapshot.hasError) {
           return Scaffold(
             body: SafeArea(
@@ -85,8 +136,8 @@ class _HomeScreenState extends State<HomeScreen> {
           );
         }
 
-        final List<Recipe>? available = snapshot.data;
-        if (available == null) {
+        final RecipeCatalog? catalog = snapshot.data;
+        if (catalog == null) {
           return const Scaffold(
             body: SafeArea(
               child: CoovikaErrorState(
@@ -95,7 +146,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           );
         }
-        if (available.isEmpty) {
+        if (catalog.recipes.isEmpty) {
           return Scaffold(
             body: SafeArea(
               child: CoovikaEmptyState(
@@ -109,7 +160,7 @@ class _HomeScreenState extends State<HomeScreen> {
           );
         }
 
-        return _buildDashboard(context, available);
+        return _buildDashboard(context, catalog.recipes);
       },
     );
   }
@@ -189,7 +240,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: AppConstants.spacingSm),
                 SizedBox(
-                  height: 266,
+                  height: 300,
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount: featured.length,
@@ -197,9 +248,16 @@ class _HomeScreenState extends State<HomeScreen> {
                         const SizedBox(width: AppConstants.spacingSm),
                     itemBuilder: (BuildContext context, int index) {
                       return SizedBox(
-                        width: 292,
-                        child: _FeaturedRecipeCard(
+                        width: 220,
+                        child: RecipeCard(
                           recipe: featured[index],
+                          layout: RecipeCardLayout.grid,
+                          isFavorite: _favoriteRecipeIds.contains(
+                            featured[index].id,
+                          ),
+                          onFavoriteChanged: (bool isFavorite) {
+                            _changeFavorite(featured[index], isFavorite);
+                          },
                           onTap: widget.onExplore,
                         ),
                       );
@@ -256,12 +314,13 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _recipeCard(Recipe recipe, VoidCallback onTap) {
-    return CoovikaRecipeCard(
-      title: recipe.name,
-      subtitle: '${recipe.region.name} · ${recipe.description}',
-      price: '₹${recipe.priceRupees}',
-      rating: recipe.rating.toStringAsFixed(1),
-      icon: RecipeVisuals.iconFor(recipe),
+    return RecipeCard(
+      recipe: recipe,
+      layout: RecipeCardLayout.list,
+      isFavorite: _favoriteRecipeIds.contains(recipe.id),
+      onFavoriteChanged: (bool isFavorite) {
+        _changeFavorite(recipe, isFavorite);
+      },
       onTap: onTap,
     );
   }
@@ -339,111 +398,6 @@ class _HomeSectionHeader extends StatelessWidget {
       title: title,
       actionLabel: AppStrings.homeSeeAll,
       onAction: onExplore,
-    );
-  }
-}
-
-class _FeaturedRecipeCard extends StatelessWidget {
-  const _FeaturedRecipeCard({required this.recipe, required this.onTap});
-
-  final Recipe recipe;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final ColorScheme colors = Theme.of(context).colorScheme;
-    final TextTheme text = Theme.of(context).textTheme;
-
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            SizedBox(
-              height: 132,
-              child: Stack(
-                fit: StackFit.expand,
-                children: <Widget>[
-                  CoovikaImageContainer(icon: RecipeVisuals.iconFor(recipe)),
-                  Positioned(
-                    top: AppConstants.spacingSm,
-                    left: AppConstants.spacingSm,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppConstants.spacingSm,
-                        vertical: AppConstants.spacingXs,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colors.surface,
-                        borderRadius: BorderRadius.circular(
-                          AppConstants.radiusPill,
-                        ),
-                      ),
-                      child: Text(
-                        recipe.region.name,
-                        style: text.labelSmall?.copyWith(
-                          color: colors.primary,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(AppConstants.spacingSm),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    recipe.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: text.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: AppConstants.spacingXs),
-                  Text(
-                    recipe.description,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: text.bodySmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: AppConstants.spacingXs),
-                  Row(
-                    children: <Widget>[
-                      Text(
-                        '₹${recipe.priceRupees}',
-                        style: text.titleSmall?.copyWith(
-                          color: colors.primary,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      const Spacer(),
-                      Icon(
-                        Icons.star_rounded,
-                        size: 18,
-                        color: colors.tertiary,
-                      ),
-                      const SizedBox(width: AppConstants.spacingXs),
-                      Text(
-                        recipe.rating.toStringAsFixed(1),
-                        style: text.labelMedium,
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

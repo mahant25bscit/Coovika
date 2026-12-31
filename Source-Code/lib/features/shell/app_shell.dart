@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_strings.dart';
+import '../../repositories/recipe_repository.dart';
 import '../explore/screens/explore_screen.dart';
 import '../home/screens/home_screen.dart';
 import '../profile/screens/profile_screen.dart';
@@ -16,12 +17,14 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   late final PageController _pageController;
+  late final RecipeRepository _recipeRepository;
   int _currentIndex = 0;
 
   @override
   void initState() {
     super.initState();
     _pageController = PageController();
+    _recipeRepository = RecipeRepository();
   }
 
   @override
@@ -59,9 +62,19 @@ class _AppShellState extends State<AppShell> {
             }
           },
           children: <Widget>[
-            HomeScreen(onExplore: () => _selectTab(1)),
-            const ExploreScreen(),
-            const SavedScreen(),
+            HomeScreen(
+              onExplore: () => _selectTab(1),
+              repository: _recipeRepository,
+              isActive: _currentIndex == 0,
+            ),
+            ExploreScreen(
+              repository: _recipeRepository,
+              isActive: _currentIndex == 1,
+            ),
+            SavedScreen(
+              repository: _recipeRepository,
+              isActive: _currentIndex == 2,
+            ),
             const ProfileScreen(),
           ],
         ),

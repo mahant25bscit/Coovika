@@ -51,6 +51,11 @@ abstract final class AppStrings {
       'There are no saved recipes on this device yet.';
   static const String homeLoading = 'Loading your recipes';
   static const String homeExploreCta = 'Explore recipes';
+  static const String recipeCardSave = 'Save recipe';
+  static const String recipeCardUnsave = 'Remove from saved';
+  static const String recipeCollectionList = 'List';
+  static const String recipeCollectionGrid = 'Grid';
+  static const String recipeCookingTimeUnit = 'min';
 
   // Shared component states.
   static const String componentErrorTitle = 'Something went wrong';
@@ -74,6 +79,10 @@ abstract final class AppStrings {
       'Your saved dishes will live here';
   static const String savedPlaceholderSubtitle =
       'Save dishes you love and find them here whenever you are ready.';
+  static const String savedLoading = 'Loading saved recipes';
+  static const String savedEmptyTitle = 'No saved recipes yet';
+  static const String savedEmptySubtitle =
+      'Tap the bookmark on a recipe to keep it close.';
 
   // Cart.
   static const String cartTitle = 'Cart';

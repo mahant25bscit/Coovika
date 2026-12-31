@@ -24,6 +24,38 @@ class RecipeRepository {
     return _localDataSource.writeRecipes(recipes);
   }
 
+  Future<RecipeCatalog> getCatalog() async {
+    final List<Recipe> recipes = await getRecipes();
+    final Set<String> validRecipeIds = recipes
+        .map((Recipe recipe) => recipe.id)
+        .toSet();
+    final Set<String> favoriteIds = <String>{
+      ...await _localDataSource.readFavoriteRecipeIds(),
+    };
+    favoriteIds.removeWhere((String id) => !validRecipeIds.contains(id));
+    return RecipeCatalog(
+      recipes: recipes,
+      favoriteRecipeIds: Set<String>.unmodifiable(favoriteIds),
+    );
+  }
+
+  Future<void> setFavorite(String recipeId, bool isFavorite) async {
+    final List<Recipe> recipes = await getRecipes();
+    if (!recipes.any((Recipe recipe) => recipe.id == recipeId)) {
+      throw ArgumentError.value(recipeId, 'recipeId', 'Recipe does not exist.');
+    }
+
+    final Set<String> favoriteIds = <String>{
+      ...await _localDataSource.readFavoriteRecipeIds(),
+    };
+    if (isFavorite) {
+      favoriteIds.add(recipeId);
+    } else {
+      favoriteIds.remove(recipeId);
+    }
+    await _localDataSource.writeFavoriteRecipeIds(favoriteIds);
+  }
+
   Future<List<RecipeCategory>> getCategories() async {
     final List<Recipe> recipes = await getRecipes();
     final Map<String, RecipeCategory> categories = <String, RecipeCategory>{};
@@ -41,4 +73,11 @@ class RecipeRepository {
     }
     return List<RecipeRegion>.unmodifiable(regions.values);
   }
+}
+
+class RecipeCatalog {
+  const RecipeCatalog({required this.recipes, required this.favoriteRecipeIds});
+
+  final List<Recipe> recipes;
+  final Set<String> favoriteRecipeIds;
 }

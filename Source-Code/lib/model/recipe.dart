@@ -11,6 +11,7 @@ class Recipe {
     required this.description,
     required this.priceRupees,
     required this.rating,
+    this.cookingTimeMinutes = 30,
     required this.category,
     required this.region,
     required this.culturalStory,
@@ -26,6 +27,7 @@ class Recipe {
   final String description;
   final int priceRupees;
   final double rating;
+  final int cookingTimeMinutes;
   final RecipeCategory category;
   final RecipeRegion region;
   final CulturalStory culturalStory;
@@ -41,6 +43,7 @@ class Recipe {
     'description': description,
     'priceRupees': priceRupees,
     'rating': rating,
+    'cookingTimeMinutes': cookingTimeMinutes,
     'category': category.toJson(),
     'region': region.toJson(),
     'culturalStory': culturalStory.toJson(),
@@ -61,6 +64,7 @@ class Recipe {
     final Object? description = json['description'];
     final Object? priceRupees = json['priceRupees'];
     final Object? rating = json['rating'];
+    final Object? cookingTimeMinutes = json['cookingTimeMinutes'];
     final Object? isFeatured = json['isFeatured'];
     final Object? isPopular = json['isPopular'];
     final Object? isRecent = json['isRecent'];
@@ -69,7 +73,8 @@ class Recipe {
         name is! String ||
         description is! String ||
         priceRupees is! int ||
-        rating is! num) {
+        rating is! num ||
+        (cookingTimeMinutes != null && cookingTimeMinutes is! int)) {
       throw const FormatException('Recipe has missing or invalid fields.');
     }
     if ((isFeatured != null && isFeatured is! bool) ||
@@ -84,6 +89,7 @@ class Recipe {
       description: description,
       priceRupees: priceRupees,
       rating: rating.toDouble(),
+      cookingTimeMinutes: cookingTimeMinutes is int ? cookingTimeMinutes : 30,
       category: RecipeCategory.fromJson(_readMap(json['category'], 'category')),
       region: RecipeRegion.fromJson(_readMap(json['region'], 'region')),
       culturalStory: CulturalStory.fromJson(

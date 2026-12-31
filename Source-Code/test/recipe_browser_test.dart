@@ -5,6 +5,7 @@ import 'package:coovika/data/data_sources/local/recipe_local_data_source.dart';
 import 'package:coovika/data/data_sources/local/shared_preferences_recipe_data_source.dart';
 import 'package:coovika/data/recipe_seed_data.dart';
 import 'package:coovika/features/explore/screens/explore_screen.dart';
+import 'package:coovika/features/shell/app_shell.dart';
 import 'package:coovika/model/recipe.dart';
 import 'package:coovika/repositories/recipe_repository.dart';
 import 'package:coovika/shared/widgets/coovika_components.dart';
@@ -81,6 +82,23 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Chettinad Pepper Chicken'), findsOneWidget);
   });
+
+  testWidgets('Favorite state persists and appears in the Saved tab', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+
+    await tester.pumpWidget(const MaterialApp(home: AppShell()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip(AppStrings.recipeCardSave).first);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip(AppStrings.recipeCardUnsave), findsWidgets);
+
+    await tester.tap(find.text(AppStrings.navSaved));
+    await tester.pumpAndSettle();
+    expect(find.text('Chettinad Pepper Chicken'), findsOneWidget);
+  });
 }
 
 class _RetryingDataSource implements RecipeLocalDataSource {
@@ -97,6 +115,12 @@ class _RetryingDataSource implements RecipeLocalDataSource {
 
   @override
   Future<void> writeRecipes(List<Recipe> recipes) async {}
+
+  @override
+  Future<Set<String>> readFavoriteRecipeIds() async => <String>{};
+
+  @override
+  Future<void> writeFavoriteRecipeIds(Set<String> recipeIds) async {}
 }
 
 class _PendingDataSource implements RecipeLocalDataSource {
@@ -109,4 +133,10 @@ class _PendingDataSource implements RecipeLocalDataSource {
 
   @override
   Future<void> writeRecipes(List<Recipe> recipes) async {}
+
+  @override
+  Future<Set<String>> readFavoriteRecipeIds() async => <String>{};
+
+  @override
+  Future<void> writeFavoriteRecipeIds(Set<String> recipeIds) async {}
 }

@@ -109,7 +109,7 @@ void main() {
       find.byType(NavigationBar),
     );
     expect(nav.selectedIndex, 2);
-    expect(find.text(AppStrings.savedPlaceholderTitle), findsOneWidget);
+    expect(find.text(AppStrings.savedEmptyTitle), findsOneWidget);
   });
 
   testWidgets('Home CTA switches to the Explore tab', (

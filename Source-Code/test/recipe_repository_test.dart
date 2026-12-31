@@ -17,9 +17,19 @@ void main() {
     expect(decoded.id, original.id);
     expect(decoded.category.name, original.category.name);
     expect(decoded.region.name, original.region.name);
+    expect(decoded.cookingTimeMinutes, original.cookingTimeMinutes);
     expect(decoded.ingredients.first.name, original.ingredients.first.name);
     expect(decoded.steps.first.instruction, original.steps.first.instruction);
     expect(decoded.culturalStory.title, original.culturalStory.title);
+  });
+
+  test('older stored recipes receive the default cooking time', () {
+    final Map<String, Object?> legacyRecipe =
+        RecipeSeedData.recipes.first.toJson()..remove('cookingTimeMinutes');
+
+    final Recipe decoded = Recipe.fromJson(legacyRecipe);
+
+    expect(decoded.cookingTimeMinutes, 30);
   });
 
   test('repository seeds local data once and reads it offline', () async {
@@ -40,6 +50,26 @@ void main() {
 
     expect(await repository.getRecipes(), isEmpty);
   });
+
+  test(
+    'favorite recipe IDs are stored and returned in the local catalog',
+    () async {
+      final RecipeRepository repository = RecipeRepository();
+      final String recipeId = (await repository.getRecipes()).first.id;
+
+      await repository.setFavorite(recipeId, true);
+      expect(
+        (await repository.getCatalog()).favoriteRecipeIds,
+        contains(recipeId),
+      );
+
+      await repository.setFavorite(recipeId, false);
+      expect(
+        (await repository.getCatalog()).favoriteRecipeIds,
+        isNot(contains(recipeId)),
+      );
+    },
+  );
 
   test('repository reports malformed local recipe data', () async {
     SharedPreferences.setMockInitialValues(<String, Object>{
