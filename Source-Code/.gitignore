@@ -46,5 +46,5 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-# Widget Preview related
+# Widget Preview 
 .widget_preview/
