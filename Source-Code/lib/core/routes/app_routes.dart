@@ -5,6 +5,8 @@
 /// these names as the app grows.
 abstract final class AppRoutes {
   static const String home = '/';
+  static const String explore = '/explore';
+  static const String saved = '/saved';
   static const String menu = '/menu';
   static const String cart = '/cart';
   static const String profile = '/profile';

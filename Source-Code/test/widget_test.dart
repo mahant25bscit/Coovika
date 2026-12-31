@@ -42,8 +42,8 @@ void main() {
 
     for (final String label in <String>[
       AppStrings.navHome,
-      AppStrings.navMenu,
-      AppStrings.navCart,
+      AppStrings.navExplore,
+      AppStrings.navSaved,
       AppStrings.navProfile,
     ]) {
       expect(
@@ -56,7 +56,7 @@ void main() {
     }
   });
 
-  testWidgets('Bottom navigation switches to the Cart tab', (
+  testWidgets('Bottom navigation switches to the Saved tab', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const CoovikaApp());
@@ -65,7 +65,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(NavigationBar),
-        matching: find.text(AppStrings.navCart),
+        matching: find.text(AppStrings.navSaved),
       ),
     );
     await tester.pumpAndSettle();
@@ -74,21 +74,43 @@ void main() {
       find.byType(NavigationBar),
     );
     expect(nav.selectedIndex, 2);
-    expect(find.text(AppStrings.cartEmptyTitle), findsOneWidget);
+    expect(find.text(AppStrings.savedPlaceholderTitle), findsOneWidget);
   });
 
-  testWidgets('Home CTA switches to the Menu tab', (WidgetTester tester) async {
+  testWidgets('Home CTA switches to the Explore tab', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(const CoovikaApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(AppStrings.homeBrowseCta));
+    await tester.tap(find.text(AppStrings.homeExploreCta));
     await tester.pumpAndSettle();
 
     final NavigationBar nav = tester.widget<NavigationBar>(
       find.byType(NavigationBar),
     );
     expect(nav.selectedIndex, 1);
-    expect(find.text(AppStrings.menuPlaceholderTitle), findsOneWidget);
+    expect(find.text(AppStrings.explorePlaceholderTitle), findsOneWidget);
+  });
+
+  testWidgets('System back from another tab returns to Home', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const CoovikaApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(AppStrings.navProfile));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.profilePlaceholderTitle), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    final NavigationBar nav = tester.widget<NavigationBar>(
+      find.byType(NavigationBar),
+    );
+    expect(nav.selectedIndex, 0);
+    expect(find.text(AppStrings.homeHeroTitle), findsOneWidget);
   });
 
   testWidgets('Reusable components render their core content', (

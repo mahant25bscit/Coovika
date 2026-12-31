@@ -7,9 +7,9 @@ import '../../../themes/app_decorations.dart';
 /// The landing tab: brand header, a primary call-to-action into the menu,
 /// and a short set of value highlights.
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.onBrowseMenu});
+  const HomeScreen({super.key, required this.onExplore});
 
-  final VoidCallback onBrowseMenu;
+  final VoidCallback onExplore;
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +68,7 @@ class HomeScreen extends StatelessWidget {
               ],
             ),
             const SizedBox(height: AppConstants.spacingLg),
-            _HeroCard(onBrowseMenu: onBrowseMenu),
+            _HeroCard(onExplore: onExplore),
             const SizedBox(height: AppConstants.spacingLg),
             const Row(
               children: <Widget>[
@@ -102,9 +102,9 @@ class HomeScreen extends StatelessWidget {
 }
 
 class _HeroCard extends StatelessWidget {
-  const _HeroCard({required this.onBrowseMenu});
+  const _HeroCard({required this.onExplore});
 
-  final VoidCallback onBrowseMenu;
+  final VoidCallback onExplore;
 
   @override
   Widget build(BuildContext context) {
@@ -134,13 +134,13 @@ class _HeroCard extends StatelessWidget {
           ),
           const SizedBox(height: AppConstants.spacingLg),
           FilledButton.icon(
-            onPressed: onBrowseMenu,
+            onPressed: onExplore,
             style: FilledButton.styleFrom(
               backgroundColor: Colors.white,
               foregroundColor: colors.primary,
             ),
             icon: const Icon(Icons.restaurant_menu),
-            label: const Text(AppStrings.homeBrowseCta),
+            label: const Text(AppStrings.homeExploreCta),
           ),
         ],
       ),
