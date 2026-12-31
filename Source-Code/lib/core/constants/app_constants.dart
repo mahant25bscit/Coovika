@@ -21,4 +21,8 @@ abstract final class AppConstants {
   static const double buttonHeight = 52;
   static const double navBarHeight = 72;
   static const double borderWidth = 1;
+
+  // First-launch flow.
+  static const Duration splashDuration = Duration(milliseconds: 900);
+  static const int onboardingPageCount = 3;
 }

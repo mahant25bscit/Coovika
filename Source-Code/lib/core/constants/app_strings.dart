@@ -5,6 +5,24 @@ abstract final class AppStrings {
   // Brand.
   static const String appName = 'Coovika';
   static const String appTagline = 'Your neighbourhood food companion';
+  static const String splashTagline =
+      'A heritage of flavour, shared at every table';
+
+  // Onboarding.
+  static const String onboardingSkip = 'Skip';
+  static const String onboardingNext = 'Next';
+  static const String onboardingFinish = 'Start exploring';
+  static const String onboardingSaveError =
+      'We could not save your choice. Please try again.';
+  static const String onboardingPageOneTitle = 'Recipes with roots';
+  static const String onboardingPageOneBody =
+      'Discover traditional dishes shaped by generations of home cooks.';
+  static const String onboardingPageTwoTitle = 'Every dish has a story';
+  static const String onboardingPageTwoBody =
+      'Explore the ingredients, rituals and regional traditions behind every plate.';
+  static const String onboardingPageThreeTitle = 'A heritage worth sharing';
+  static const String onboardingPageThreeBody =
+      'Find comforting flavours, celebrate food culture and bring everyone to the table.';
 
   // Bottom navigation.
   static const String navHome = 'Home';

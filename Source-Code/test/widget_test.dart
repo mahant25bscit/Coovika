@@ -1,13 +1,48 @@
 import 'package:coovika/app.dart';
 import 'package:coovika/core/constants/app_constants.dart';
 import 'package:coovika/core/constants/app_strings.dart';
+import 'package:coovika/features/onboarding/screens/splash_screen.dart';
+import 'package:coovika/features/shell/app_shell.dart';
+import 'package:coovika/services/onboarding_preferences.dart';
 import 'package:coovika/shared/widgets/coovika_components.dart';
 import 'package:coovika/themes/app_colors.dart';
 import 'package:coovika/themes/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  testWidgets('First launch can skip onboarding and persist completion', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+
+    await tester.pumpWidget(const CoovikaApp());
+    expect(find.byType(SplashScreen), findsOneWidget);
+
+    await tester.pump(AppConstants.splashDuration);
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.onboardingPageOneTitle), findsOneWidget);
+
+    await tester.tap(find.text(AppStrings.onboardingNext));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.onboardingPageTwoTitle), findsOneWidget);
+
+    await tester.tap(find.text(AppStrings.onboardingSkip));
+    await tester.pumpAndSettle();
+    expect(find.byType(NavigationBar), findsOneWidget);
+
+    final SharedPreferences preferences = await SharedPreferences.getInstance();
+    expect(preferences.getBool(OnboardingPreferences.completionKey), isTrue);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(const CoovikaApp());
+    await tester.pump(AppConstants.splashDuration);
+    await tester.pumpAndSettle();
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.text(AppStrings.onboardingSkip), findsNothing);
+  });
+
   test('light and dark themes expose the shared heritage design system', () {
     final ThemeData light = AppTheme.light;
     final ThemeData dark = AppTheme.dark;
@@ -28,7 +63,7 @@ void main() {
   testWidgets('Coovika shell renders brand, navigation and starts on Home', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const CoovikaApp());
+    await tester.pumpWidget(const MaterialApp(home: AppShell()));
     await tester.pumpAndSettle();
 
     expect(find.byType(MaterialApp), findsOneWidget);
@@ -59,7 +94,7 @@ void main() {
   testWidgets('Bottom navigation switches to the Saved tab', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const CoovikaApp());
+    await tester.pumpWidget(const MaterialApp(home: AppShell()));
     await tester.pumpAndSettle();
 
     await tester.tap(
@@ -80,7 +115,7 @@ void main() {
   testWidgets('Home CTA switches to the Explore tab', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const CoovikaApp());
+    await tester.pumpWidget(const MaterialApp(home: AppShell()));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text(AppStrings.homeExploreCta));
@@ -96,7 +131,7 @@ void main() {
   testWidgets('System back from another tab returns to Home', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const CoovikaApp());
+    await tester.pumpWidget(const MaterialApp(home: AppShell()));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text(AppStrings.navProfile));
